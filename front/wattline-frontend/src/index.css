@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-ink: #172033;
+  --color-ink-soft: #55627a;
+  --color-chalk: #edf0f4;
+  --color-panel: #ffffff;
+  --color-line: #d3dae5;
+  --color-tag: #ffd60a;
+  --color-tag-deep: #e8bd00;
+  --color-signal: #2f5bff;
+  --color-ok: #14946a;
+  --color-added: #fff0a0;
+  --color-cut: #ffe0db;
+  --color-cut-ink: #a8281f;
+}
+
+html { background: var(--color-chalk); }
+body {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+.wide { font-stretch: 118%; }
+.semiwide { font-stretch: 108%; }
+
+:focus-visible { outline: 3px solid var(--color-signal); outline-offset: 2px; }
+
+/* Shelf-edge price label, like the ones clipped under a product in a shop */
+.shelf-tag {
+  display: inline-flex;
+  align-items: flex-start;
+  background: var(--color-tag);
+  color: var(--color-ink);
+  border-left: 5px solid var(--color-ink);
+  padding: 3px 10px 3px 8px;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1;
+}
+.shelf-tag .cur { font-size: 13px; margin-top: 3px; margin-right: 2px; }
+.shelf-tag .whole { font-size: 24px; letter-spacing: -0.02em; }
+.shelf-tag .cents { font-size: 12px; margin-top: 3px; margin-left: 1px; }
+.shelf-tag.big .whole { font-size: 38px; }
+.shelf-tag.big .cur { font-size: 18px; margin-top: 5px; }
+.shelf-tag.big .cents { font-size: 17px; margin-top: 5px; }
+
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-in { animation: drawer-in 220ms ease-out; }
+.fade-in { animation: fade-in 160ms ease-out; }
+.pulse-dot { animation: pulse-dot 900ms ease-in-out infinite; }
+.toast-in { animation: toast-in 160ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-in, .fade-in, .pulse-dot, .toast-in { animation: none; }
+}

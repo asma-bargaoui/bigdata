@@ -1,0 +1,17 @@
+target/
+data/
+*.iml
+.idea/
+* . c s v 
+ 
+ # Large datasets
+*.csv
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+target/

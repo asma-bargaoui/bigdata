@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:8080
+@userId = 520088904
+@sessionId = 4d3b30da-a5e4-49df-b1a8-ba5943f1dd33
+@productId = 1003461
+
+### Products
+GET {{baseUrl}}/api/products
+
+### Create an event
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "sessionId": "{{sessionId}}",
+  "eventType": "view",
+  "productId": {{productId}}
+}
+
+### Latest events
+GET {{baseUrl}}/api/events?limit=50
+
+### Events before an id (older page)
+GET {{baseUrl}}/api/events?limit=50&afterId=100
+
+### Simulate a user session
+POST {{baseUrl}}/api/simulate/session
+Content-Type: application/json
+
+{
+  "userId": {{userId}}
+}
+
+### Simulate a 600-event bot session
+POST {{baseUrl}}/api/simulate/bot
+
+### Funnel analytics
+GET {{baseUrl}}/api/analytics/funnel
+
+### Top purchased brands
+GET {{baseUrl}}/api/analytics/top-brands
+
+### Views by UTC hour
+GET {{baseUrl}}/api/analytics/peak-hours
+
+### Start the pipeline stub
+# Copy the returned runId into the request below.
+POST {{baseUrl}}/api/pipeline/sync
+
+### Inspect a pipeline run
+GET {{baseUrl}}/api/pipeline/runs/{{runId}}
+
+### Session purchase score
+GET {{baseUrl}}/api/sessions/{{sessionId}}/score
+
+### User segment
+GET {{baseUrl}}/api/users/{{userId}}/segment
+
+### Raw websocket scores (connect with a WebSocket client)
+# ws://localhost:8080/ws/scores
