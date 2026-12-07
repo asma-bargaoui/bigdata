@@ -1,12 +1,14 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    # Docker MySQL 8 (docker-compose.yml). 3308 because 3306 is the native Windows MySQL80.
+    url: ${DB_URL:jdbc:mysql://localhost:3308/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:demo}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      # mysql/schema.sql owns the tables; Hibernate must not alter them
+      ddl-auto: none
     open-in-view: false
     properties:
       hibernate:
@@ -15,4 +17,11 @@ spring:
         format_sql: true
 
 server:
-  port: ${PORT:8080}
+  port: ${PORT:8090}   # 8080 and 8081 are used by Jenkins on this PC
+
+# Real pipeline: the backend runs this over SSH on the Cloudera VM ("Run sync" button).
+pipeline:
+  ssh-host: ${PIPELINE_SSH_HOST:cloudera}
+  command: ${PIPELINE_COMMAND:bash ~/project/pipeline/run_cycle.sh}
+  # last Hive analytics, so the dashboard keeps them across backend restarts
+  hive-cache: ${PIPELINE_HIVE_CACHE:data/hive-analytics.json}

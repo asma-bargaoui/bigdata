@@ -23,6 +23,13 @@ public class PipelineController {
         return new PipelineStartResponse(pipelineService.startRun());
     }
 
+    /** The most recent run (also while it is running); 404 if none since the backend started. */
+    @GetMapping("/latest")
+    public PipelineRunResponse getLatest() {
+        return pipelineService.getLatestRun()
+                .orElseThrow(() -> new java.util.NoSuchElementException("No pipeline run yet"));
+    }
+
     @GetMapping("/runs/{runId}")
     public PipelineRunResponse getRun(@PathVariable String runId) {
         return pipelineService.getRun(runId);

@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:8090
 @userId = 520088904
 @sessionId = 4d3b30da-a5e4-49df-b1a8-ba5943f1dd33
 @productId = 1003461
@@ -57,4 +57,4 @@ GET {{baseUrl}}/api/sessions/{{sessionId}}/score
 GET {{baseUrl}}/api/users/{{userId}}/segment
 
 ### Raw websocket scores (connect with a WebSocket client)
-# ws://localhost:8080/ws/scores
+# ws://localhost:8090/ws/scores

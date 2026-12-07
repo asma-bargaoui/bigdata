@@ -1,24 +1,32 @@
 services:
   db:
-    image: mysql:8.0
+    # MySQL 8.0 (not 8.4): 8.4 disables mysql_native_password, which the old
+    # Connector/J used by Sqoop in the Cloudera VM needs.
+    image: mysql:8.0.40
     container_name: ecommerce-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ecommerce
       MYSQL_ROOT_PASSWORD: demo
+      TZ: UTC
+    # allow LOAD DATA LOCAL INFILE (the client reads /dataset and streams it).
+    # Not --secure-file-priv=/dataset: the entrypoint would chown that read-only mount and crash.
     command: ["mysqld", "--local-infile=1"]
+    # 3306 on the PC is already used by the native Windows MySQL80 service.
     ports:
-      - "3306:3306"
+      - "3308:3306"
     volumes:
       - ecommerce_data:/var/lib/mysql
-      - ./data:/var/lib/mysql-files
-      - ./scripts:/scripts:ro
-      - ./scripts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # the CSVs, read-only
+      - ./dataset:/dataset:ro
+      - ./mysql:/scripts:ro
+      # runs once, the first time the data volume is empty
+      - ./mysql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pdemo"]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 30
 
 volumes:
   ecommerce_data:

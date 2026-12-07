@@ -34,15 +34,15 @@ public class SimulationController {
         if (products.isEmpty()) {
             throw new IllegalStateException("No products are available for session simulation");
         }
-        List<Product> selected = new ArrayList<>(4);
-        for (int i = 0; i < 4; i++) {
-            selected.add(products.get(ThreadLocalRandom.current().nextInt(products.size())));
-        }
+        // looks at two products, puts the second in the cart and buys it
+        Product first = products.get(ThreadLocalRandom.current().nextInt(products.size()));
+        Product second = products.get(ThreadLocalRandom.current().nextInt(products.size()));
         return eventService.simulateSession(
                 request.userId(),
                 UUID.randomUUID().toString(),
                 List.of("view", "view", "cart", "purchase"),
-                selected
+                List.of(first, second, second, second),
+                25
         );
     }
 
@@ -59,7 +59,9 @@ public class SimulationController {
             eventTypes.add("view");
             selected.add(products.get(ThreadLocalRandom.current().nextInt(products.size())));
         }
-        eventService.simulateSession(0L, sessionId, eventTypes, selected);
+        // a normal-looking user id, so that only Pig's "more than 500 events" rule removes it
+        long botUserId = 600_000_000L + ThreadLocalRandom.current().nextInt(1_000_000);
+        eventService.simulateSession(botUserId, sessionId, eventTypes, selected, 1);
         return new BotResponse(sessionId, 600);
     }
 }

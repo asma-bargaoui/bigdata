@@ -8,14 +8,14 @@ React 19 + Vite + Tailwind 4. Three pages:
 
 ## Run
 
-Start the backend and database from the project root (`C:\Users\pc\Desktop\bigdata`) in one terminal:
+Start the backend and database from the project root (`C:\Users\pc\Downloads\bigdata-main`) in one terminal:
 
-    docker compose up -d db
+    docker compose up -d db          (MySQL 8 on localhost:3308, see the root README)
     mvn spring-boot:run
 
 Then run the frontend in another terminal:
 
-    cd C:\Users\pc\Desktop\bigdata\front\wattline-frontend
+    cd C:\Users\pc\Downloads\bigdata-main\front\wattline-frontend
     npm install
     npm run dev          # http://localhost:5173
 

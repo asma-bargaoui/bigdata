@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppState";
 import { usePoll } from "../lib/usePoll";
-import { num, percent } from "../lib/format";
+import { clock, num, percent } from "../lib/format";
 
 const section = "border-t-2 border-ink pt-3";
 
@@ -19,7 +19,7 @@ function Funnel({ rows }) {
   return (
     <section className={section}>
       <h2 className="semiwide text-xl font-bold">Where sessions drop off</h2>
-      <p className="mb-4 mt-1 text-sm text-ink-soft">Sessions that reached each step. Computed in Hive.</p>
+      <p className="mb-4 mt-1 text-sm text-ink-soft">Sessions that reached each step.</p>
       <div className="space-y-4">
         {steps.map((s) => (
           <div key={s.label}>
@@ -158,17 +158,62 @@ function Segment() {
   );
 }
 
+function Source({ s }) {
+  if (!s) return null;
+  if (s.source !== "hive") {
+    return (
+      <p className="mt-4 inline-block border border-line bg-panel px-3 py-2 text-sm text-ink-soft">
+        {s.source === "demo" ? "Demo data generated in the browser." : "No pipeline run yet: these figures are read from MySQL directly. Run a sync to compute them in Hive."}
+      </p>
+    );
+  }
+  return (
+    <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 border-2 border-ok bg-panel px-3 py-2 text-sm">
+      <span className="h-2.5 w-2.5 rounded-full bg-ok" />
+      <b>Computed in Hive</b>
+      <span className="text-ink-soft">
+        at {s.updatedAt ? clock(s.updatedAt) : "?"} over {num(s.totalEvents)} clean events
+        ({num(s.days)} day partition{s.days === 1 ? "" : "s"}, {num(s.sessions)} sessions, {num(s.purchasedSessions)} with a purchase).
+      </span>
+    </p>
+  );
+}
+
+function Categories({ rows }) {
+  if (!rows?.length) return null;
+  const top = rows.filter((r) => r.category !== "unknown").slice(0, 8);
+  const max = Math.max(1, ...top.map((r) => r.views));
+  return (
+    <section className={section}>
+      <h2 className="semiwide text-xl font-bold">Top categories</h2>
+      <p className="mb-4 mt-1 text-sm text-ink-soft">Views and purchases per main category (cat_main, split by Pig). Computed in Hive.</p>
+      <ul className="space-y-2.5">
+        {top.map((r) => (
+          <li key={r.category} className="grid grid-cols-[8rem_1fr_7rem] items-center gap-3 text-sm">
+            <span className="truncate font-semibold">{r.category}</span>
+            <span className="h-4 bg-line"><span className="block h-full bg-signal" style={{ width: `${(r.views / max) * 100}%` }} /></span>
+            <span className="text-right"><b>{num(r.views)}</b> <span className="text-ink-soft">/ {num(r.purchases)} buys</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const funnel = usePoll(() => api.getFunnel(), 4000);
   const brands = usePoll(() => api.getTopBrands(), 4000);
   const hours = usePoll(() => api.getPeakHours(), 4000);
+  const summary = usePoll(() => api.getSummary(), 4000);
   const error = funnel.error ?? brands.error ?? hours.error;
   return (
-    <main className="mx-auto max-w-[1180px] px-5 py-8">
+    <main className="mx-auto max-w-[1240px] px-5 py-8">
+      <p className="text-sm font-semibold uppercase tracking-wide text-signal">Behind the shop · analytics</p>
       <h1 className="wide text-4xl font-extrabold tracking-tight">Dashboard</h1>
       <p className="mt-2 max-w-[62ch] text-ink-soft">
-        What the warehouse and the model say about shopper behaviour. The figures move as events flow through the pipeline.
+        What the warehouse says about shopper behaviour. The figures change after each pipeline run.
       </p>
+      <Source s={summary.data} />
       {error && (
         <div className="mt-5 border-2 border-cut-ink bg-cut p-3 text-sm text-cut-ink">
           Some figures could not be loaded: {error.message}
@@ -182,7 +227,10 @@ export default function Dashboard() {
         <TopBrands rows={brands.data} />
         <PeakHours rows={hours.data} />
       </div>
-      <div className="mt-10"><Segment /></div>
+      <div className="mt-10 grid gap-10 lg:grid-cols-2">
+        <Categories rows={summary.data?.categories} />
+        <Segment />
+      </div>
     </main>
   );
 }

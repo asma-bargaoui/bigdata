@@ -29,6 +29,11 @@ public class AnalyticsController {
         return analyticsService.getTopBrands();
     }
 
+    @GetMapping("/summary")
+    public java.util.Map<String, Object> getSummary() {
+        return analyticsService.getSummary();
+    }
+
     @GetMapping("/peak-hours")
     public List<PeakHourItem> getPeakHours() {
         return analyticsService.getPeakHours();

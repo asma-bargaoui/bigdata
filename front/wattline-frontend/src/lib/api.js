@@ -1,7 +1,7 @@
 import { mock } from "./mockServer";
 
 export const IS_MOCK = import.meta.env.VITE_MOCK !== "false";
-export const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+export const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8090";
 
 async function http(path, options = {}) {
   const res = await fetch(BASE_URL + path, {
@@ -31,8 +31,10 @@ const real = {
   getFunnel: () => http("/api/analytics/funnel"),
   getTopBrands: () => http("/api/analytics/top-brands"),
   getPeakHours: () => http("/api/analytics/peak-hours"),
+  getSummary: () => http("/api/analytics/summary"),
   startSync: () => post("/api/pipeline/sync"),
   getRun: (id) => http(`/api/pipeline/runs/${id}`),
+  getLatestRun: () => http("/api/pipeline/latest"),
   getScore: (sessionId) => http(`/api/sessions/${encodeURIComponent(sessionId)}/score`),
   getSegment: (userId) => http(`/api/users/${userId}/segment`),
 

@@ -18,7 +18,9 @@ public class StubScoringService implements ScoringService {
     @Override
     @Transactional(readOnly = true)
     public ScoreResponse getScore(String sessionId) {
-        return new ScoreResponse(sessionId, calculatePurchaseProbability(sessionId), Instant.now());
+        long views = eventRepository.countByUserSessionAndEventType(sessionId, "view");
+        long carts = eventRepository.countByUserSessionAndEventType(sessionId, "cart");
+        return new ScoreResponse(sessionId, calculatePurchaseProbability(sessionId), views, carts, Instant.now());
     }
 
     @Override

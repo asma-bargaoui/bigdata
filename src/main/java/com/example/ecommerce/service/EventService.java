@@ -56,11 +56,20 @@ public class EventService {
         return events.stream().map(EventResponse::from).toList();
     }
 
+    /**
+     * Inserts a whole session at once. Events are spaced {@code secondsBetween} apart and end now,
+     * so the session has a realistic duration (Hive's duration_sec feature).
+     */
     @Transactional
-    public List<EventResponse> simulateSession(Long userId, String sessionId, List<String> eventTypes, List<Product> products) {
+    public List<EventResponse> simulateSession(Long userId, String sessionId, List<String> eventTypes,
+                                               List<Product> products, int secondsBetween) {
         List<ClickEvent> events = new java.util.ArrayList<>();
-        for (int i = 0; i < eventTypes.size(); i++) {
-            events.add(newEvent(eventTypes.get(i), products.get(i), userId, sessionId));
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        int n = eventTypes.size();
+        for (int i = 0; i < n; i++) {
+            ClickEvent event = newEvent(eventTypes.get(i), products.get(i), userId, sessionId);
+            event.setEventTime(EVENT_TIME_FORMAT.format(now.minusSeconds((long) (n - 1 - i) * secondsBetween)));
+            events.add(event);
         }
         List<ClickEvent> saved = eventRepository.saveAll(events);
         List<EventResponse> responses = saved.stream().map(EventResponse::from).toList();

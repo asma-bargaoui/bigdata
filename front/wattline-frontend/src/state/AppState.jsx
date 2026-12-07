@@ -30,6 +30,8 @@ export function AppStateProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [trail, setTrail] = useState([]);
   const [apiError, setApiError] = useState(null);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
   const toastId = useRef(0);
 
   const toast = useCallback((title, detail = "", kind = "info") => {
@@ -118,8 +120,9 @@ export function AppStateProvider({ children }) {
     () => ({
       userId, sessionId, products, cart, cartOpen, setCartOpen, toasts, trail, apiError,
       toast, record, addToCart, removeFromCart, checkout, newSession, refreshScore,
+      query, setQuery, category, setCategory,
     }),
-    [userId, sessionId, products, cart, cartOpen, toasts, trail, apiError, toast, record, addToCart, checkout, newSession, refreshScore]
+    [userId, sessionId, products, cart, cartOpen, toasts, trail, apiError, toast, record, addToCart, checkout, newSession, refreshScore, query, category]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -15,3 +15,4 @@ data/
 # Dependencies
 node_modules/
 target/
+data-backend.log

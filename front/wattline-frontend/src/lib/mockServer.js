@@ -357,6 +357,15 @@ export const mock = {
     };
   },
 
+  async getLatestRun() {
+    if (!db.runCount) throw new Error("404 on /api/pipeline/latest: No pipeline run yet");
+    return this.getRun(db.runCount);
+  },
+
+  async getSummary() {
+    return { source: "demo", totalEvents: BASE_FUNNEL.view * 6 + db.events.length, days: 1 };
+  },
+
   async getScore(sessionId) {
     return scoreOf(sessionId);
   },
